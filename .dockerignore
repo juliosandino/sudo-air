@@ -1,0 +1,20 @@
+# Ignore mosquitto data and logs
+mosquitto/data/
+mosquitto/log/
+
+# Ignore influxdb data
+influxdb/
+
+# Ignore virtual environment
+.venv/
+
+# Ignore git
+.git/
+.gitignore
+
+# Ignore other unnecessary files
+*.pyc
+__pycache__/
+.env
+*.md
+LICENSE

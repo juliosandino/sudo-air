@@ -14,7 +14,7 @@ write_client = influxdb_client.InfluxDBClient(url=url, token=token, org=org)
 write_api = write_client.write_api(write_options=SYNCHRONOUS)
 
 # change this!
-bucket="Test Bucket"
+bucket="AQI"
 
 
 def main():
@@ -28,13 +28,12 @@ def main():
         dt = datetime.datetime.fromtimestamp(point["when"])
         p = (
             Point("aqi")
-            .tag("id", "node10")
             .tag("device", point["device"])
             .field("best_lat", point["best_lat"])
             .field("best_lon", point["best_lon"])
             .field("pm02_5", point["body"]["pm02_5"])
             .field("pm10_0", point["body"]["pm10_0"])
-            .field("temperature", point["body"]["temperature"])
+            .field("temperature", int(point["body"]["temperature"]))
             .field("voltage", point["body"]["voltage"])
             .time(dt)                
         )
