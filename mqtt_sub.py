@@ -1,6 +1,5 @@
 import datetime
 import os
-import ssl
 
 import paho.mqtt.client as mqtt
 from dotenv import load_dotenv
@@ -33,8 +32,13 @@ def on_connect(client, userdata, flags, rc, properties=None):
 
 
 def on_message(client, userdata, msg):
-    print(f"Received message: '{msg.payload.decode()}' on topic: '{msg.topic}'")
-    point = eval(msg.payload.decode())
+    raw_message = msg.payload.decode()
+    print(f"Received message: '{raw_message}' on topic: '{msg.topic}'")
+    raw_message = raw_message.replace("true", "True").replace("false", "False")
+    point = eval(raw_message)
+    if point["file"] != "data.qo":
+        print("Ignoring non-data.qo message")
+        return
     dt = datetime.datetime.fromtimestamp(point["when"])
     p = (
         Point("aqi")
@@ -53,7 +57,6 @@ def on_message(client, userdata, msg):
 # Create client with persistent session
 client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
 client.username_pw_set(username, password)
-client.tls_set(cert_reqs=ssl.CERT_REQUIRED, tls_version=ssl.PROTOCOL_TLS)
 
 client.on_connect = on_connect
 client.on_message = on_message
